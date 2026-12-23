@@ -44,9 +44,6 @@ func TestManagedClusterAddOnInformer(t *testing.T) {
 	require.NoError(t, err)
 	defer testEnv.Stop()
 
-	// The informer will create its own scheme and register addon types internally
-	// We just need to pass the config
-
 	// Create event handler that captures events
 	events := make(chan string, 10)
 	eventHandler := func(addon *addonv1alpha1.ManagedClusterAddOn) {
