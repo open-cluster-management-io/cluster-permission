@@ -24,22 +24,21 @@ import (
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/fields"
-	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/runtime/serializer"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/util/workqueue"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
 	addonv1alpha1 "open-cluster-management.io/api/addon/v1alpha1"
+	addonclientv1alpha1 "open-cluster-management.io/api/client/addon/clientset/versioned/typed/addon/v1alpha1"
 	msacommon "open-cluster-management.io/managed-serviceaccount/pkg/common"
 )
 
 // ManagedClusterAddOnInformer is a custom informer that watches ManagedClusterAddOn resources
 // with metadata.name = "managed-serviceaccount"
 type ManagedClusterAddOnInformer struct {
-	// client is the Kubernetes client
-	client *rest.RESTClient
+	// client lists and watches ManagedClusterAddOn resources
+	client rest.Interface
 	// stopCh is used to signal the informer to stop
 	stopCh chan struct{}
 	// workqueue is used to queue events for processing
@@ -55,22 +54,11 @@ type ManagedClusterAddOnInformer struct {
 // NewManagedClusterAddOnInformer creates a new custom informer for ManagedClusterAddOn resources
 // that only selects resources with metadata.name = "managed-serviceaccount"
 func NewManagedClusterAddOnInformer(config *rest.Config, eventHandler func(obj *addonv1alpha1.ManagedClusterAddOn)) (*ManagedClusterAddOnInformer, error) {
-	// Create a scheme and register the addon types
-	addonScheme := runtime.NewScheme()
-	if err := addonv1alpha1.AddToScheme(addonScheme); err != nil {
-		return nil, fmt.Errorf("failed to add addon types to scheme: %w", err)
-	}
-
-	// Create a REST client for the addon API
-	config = rest.CopyConfig(config)
-	config.GroupVersion = &addonv1alpha1.GroupVersion
-	config.APIPath = "/apis"
-	config.NegotiatedSerializer = serializer.NewCodecFactory(addonScheme).WithoutConversion()
-
-	client, err := rest.RESTClientFor(config)
+	addonClient, err := addonclientv1alpha1.NewForConfig(config)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create REST client: %w", err)
+		return nil, fmt.Errorf("failed to create addon client: %w", err)
 	}
+	client := addonClient.RESTClient()
 
 	// Create a field selector to only watch resources with name "managed-serviceaccount"
 	fieldSelector := fields.OneTermEqualSelector("metadata.name", msacommon.AddonName)
