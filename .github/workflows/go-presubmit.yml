@@ -11,12 +11,6 @@ on:
       - 'CHANGELOG/**'
       - 'LICENSE'
 
-env:
-  GOPATH: '/home/runner/work/cluster-permission/cluster-permission/go'
-defaults:
-  run:
-    working-directory: go/src/github.com/open-cluster-management/cluster-permission
-
 jobs:
   build:
     name: build
@@ -24,13 +18,10 @@ jobs:
     steps:
       - name: checkout code
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
-        with:
-          fetch-depth: 1
-          path: go/src/github.com/open-cluster-management/cluster-permission
       - name: install Go
         uses: actions/setup-go@be3c94b385c4f180051c996d336f57a34c397495 # v3.6.1
         with:
-          go-version-file: go/src/github.com/open-cluster-management/cluster-permission/go.mod
+          go-version-file: go.mod
       - name: pre-build
         run: make pre-build
       - name: build
@@ -42,13 +33,10 @@ jobs:
     steps:
       - name: checkout code
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
-        with:
-          fetch-depth: 1
-          path: go/src/github.com/open-cluster-management/cluster-permission
       - name: install Go
         uses: actions/setup-go@be3c94b385c4f180051c996d336f57a34c397495 # v3.6.1
         with:
-          go-version-file: go/src/github.com/open-cluster-management/cluster-permission/go.mod
+          go-version-file: go.mod
       - name: install imagebuilder
         run: go install github.com/openshift/imagebuilder/cmd/imagebuilder@v1.2.3
       - name: images
@@ -60,20 +48,17 @@ jobs:
     steps:
       - name: checkout code
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
-        with:
-          fetch-depth: 1
-          path: go/src/github.com/open-cluster-management/cluster-permission
       - name: install Go
         uses: actions/setup-go@be3c94b385c4f180051c996d336f57a34c397495 # v3.6.1
         with:
-          go-version-file: go/src/github.com/open-cluster-management/cluster-permission/go.mod
+          go-version-file: go.mod
       - name: test
         run: make test
       - name: report-coverage
         uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238 # v4.6.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: /home/runner/work/cluster-permission/cluster-permission/go/src/github.com/open-cluster-management/cluster-permission/coverage.out
+          files: coverage.out
           flags: unit
           name: unit
           verbose: true
@@ -82,30 +67,24 @@ jobs:
   go-sec-scan:
     name: go-sec-scan
     runs-on: ubuntu-latest
-    env:
-      GO111MODULE: on
     steps:
       - name: Checkout Source
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
       - name: Run Gosec Security Scanner
-        uses: securego/gosec@caf8857bbd3276599d0176b0528e9712bb0b5bec # v2.28.0
+        uses: securego/gosec@5eb1d104ef85ff2c905c877eb600e8c1dee33a22 # v2.30.0
         with:
           args: -exclude-generated ./...
-        env:
-          GOFLAGS: "-buildvcs=false"
+
   e2e:
     name: e2e
     runs-on: ubuntu-latest
     steps:
       - name: checkout code
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
-        with:
-          fetch-depth: 1
-          path: go/src/github.com/open-cluster-management/cluster-permission
       - name: install Go
         uses: actions/setup-go@be3c94b385c4f180051c996d336f57a34c397495 # v3.6.1
         with:
-          go-version-file: go/src/github.com/open-cluster-management/cluster-permission/go.mod
+          go-version-file: go.mod
       - name: install imagebuilder
         run: go install github.com/openshift/imagebuilder/cmd/imagebuilder@v1.2.3
       - name: images
